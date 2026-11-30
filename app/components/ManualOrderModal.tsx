@@ -62,6 +62,12 @@ export default function ManualOrderModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (isOpen) {
+      setInvoiceNo(`ORD-${Date.now().toString().slice(-6)}`);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     if (!orderDate) return;
     const base = new Date(orderDate);
     let addDays = 0;
@@ -161,7 +167,7 @@ export default function ManualOrderModal({
       id: cleanId,
       customer_type: customerType,
       customer_name: customerName.trim(),
-      company_name: companyName.trim() || customerName.trim(),
+      company_name: companyName.trim() || (customerType === 'perorangan' ? 'Perorangan' : customerName.trim()),
       customer_phone: customerPhone.trim() || '-',
       destination_area: shippingCost > 0 ? 'luar_bandung' : 'bandung',
       shipping_address: shippingAddress.trim() || 'Bandung',
@@ -196,7 +202,7 @@ export default function ManualOrderModal({
             <FileText className="h-5 w-5 text-[#C8A97E]" />
             <div>
               <h3 className="text-base font-serif text-[#EFECE6]">Buat Penagihan / Order Manual</h3>
-              <p className="text-[11px] text-[#8C8479]">Input transaksi langsung dengan custom tanggal, termin, & harga</p>
+              <p className="text-[11px] text-[#8C8479]">Custom pelanggan, tanggal transaksi, termin jatuh tempo, & harga item</p>
             </div>
           </div>
           <button onClick={onClose} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer">
@@ -207,42 +213,31 @@ export default function ManualOrderModal({
         <form onSubmit={handleSaveManualOrder} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#181614] p-4 border border-[#2E2B27]">
             <div>
-              <label className="block text-[#8C8479] mb-1">Pilih Mitra Terdaftar (Opsional)</label>
+              <label className="block text-[#8C8479] mb-1">Tipe Pelanggan</label>
+              <select
+                value={customerType}
+                onChange={(e) => setCustomerType(e.target.value as 'cafe' | 'perorangan')}
+                className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
+              >
+                <option value="cafe">Cafe / Roastery / B2B</option>
+                <option value="perorangan">Perorangan / Retail</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[#8C8479] mb-1">Autofill Mitra (Opsional)</label>
               <select
                 value={selectedPreset}
                 onChange={(e) => handlePresetCustomer(e.target.value)}
                 className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
               >
-                <option value="">-- Input Pelanggan Baru / Manual --</option>
+                <option value="">-- Custom Pelanggan Baru --</option>
                 {resellers.map(r => (
                   <option key={r.username} value={r.username}>
                     {r.companyName} ({r.username})
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div>
-              <label className="block text-[#8C8479] mb-1">Nama PIC / Pemesan *</label>
-              <input
-                type="text"
-                required
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Contoh: BrunswickCafe / Budi"
-                className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[#8C8479] mb-1">Nama Cafe / Perusahaan</label>
-              <input
-                type="text"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Contoh: Brunswick Cafe"
-                className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
-              />
             </div>
 
             <div>
@@ -257,6 +252,29 @@ export default function ManualOrderModal({
             </div>
 
             <div>
+              <label className="block text-[#C8A97E] mb-1">Nama Customer / PIC *</label>
+              <input
+                type="text"
+                required
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Ketik bebas nama pemesan..."
+                className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[#C8A97E] mb-1">Nama Cafe / Instansi (Custom)</label>
+              <input
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Ketik bebas nama cafe / usaha..."
+                className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
+              />
+            </div>
+
+            <div>
               <label className="block text-[#8C8479] mb-1">No. WhatsApp</label>
               <input
                 type="text"
@@ -267,13 +285,13 @@ export default function ManualOrderModal({
               />
             </div>
 
-            <div>
+            <div className="md:col-span-3">
               <label className="block text-[#8C8479] mb-1">Alamat Pengiriman</label>
               <input
                 type="text"
                 value={shippingAddress}
                 onChange={(e) => setShippingAddress(e.target.value)}
-                placeholder="Alamat lengkap..."
+                placeholder="Alamat lengkap pengiriman..."
                 className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
               />
             </div>
