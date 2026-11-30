@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import ManualOrderModal from './components/ManualOrderModal';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { 
   Coffee, ShoppingCart, Trash2, User, X,
   MessageSquare, Edit3, LogOut, Plus, Minus, Calendar, Clock, Truck, Download, Search, Printer, FileText, CheckCircle2, AlertCircle, History, Filter, Send
@@ -292,13 +294,83 @@ function CustomDeliveryDatePicker({ value, onChange }: { value: string; onChange
 }
 
 function InvoiceModal({ order, onClose }: { order: Order; onClose: () => void }) {
-  const handlePrint = () => {
-    const originalTitle = document.title;
-    document.title = `Invoice-${order.id.replace('ORD-', '')}`;
-    window.print();
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1000);
+  const handleDownloadPDF = () => {
+    const doc = new jsPDF();
+    const invNum = order.id.replace('ORD-', '');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('EPICUREAN COFFEE COMPANY', 14, 20);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Phone: +6289654225095', 14, 26);
+    doc.text('Email: epccoffee@gmail.com', 14, 31);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('INVOICE', 196, 20, { align: 'right' });
+    doc.setFontSize(9);
+    doc.text(`INVOICE #: ${invNum}`, 196, 26, { align: 'right' });
+    doc.setFont('helvetica', 'normal');
+    doc.text(`DATE: ${order.createdAt}`, 196, 31, { align: 'right' });
+    if (order.dueDate) {
+      doc.setTextColor(200, 30, 30);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`DUE DATE: ${order.dueDate}`, 196, 36, { align: 'right' });
+      doc.setTextColor(0, 0, 0);
+    }
+
+    doc.setDrawColor(200);
+    doc.line(14, 41, 196, 41);
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CUSTOMER:', 14, 48);
+    doc.setFontSize(10);
+    doc.text(`${order.customerName} (${order.companyName})`, 14, 53);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(`${order.shippingAddress || 'Bandung, Jawa Barat'}`, 14, 58);
+    doc.text(`Telp/WA: ${order.customerPhone}`, 14, 63);
+
+    autoTable(doc, {
+      startY: 70,
+      head: [['NO.', 'DESCRIPTION', 'QTY', 'UNIT PRICE (Rp)', 'AMOUNT (Rp)']],
+      body: order.items.map((item, idx) => [
+        idx + 1,
+        item.name,
+        `${item.quantity} Pack`,
+        item.unitPrice.toLocaleString('id-ID'),
+        item.totalPrice.toLocaleString('id-ID')
+      ]),
+      theme: 'grid',
+      headStyles: { fillColor: [31, 28, 25], textColor: [239, 236, 230], fontSize: 8 },
+      bodyStyles: { fontSize: 8.5 },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 12 },
+        2: { halign: 'center', cellWidth: 22 },
+        3: { halign: 'right', cellWidth: 35 },
+        4: { halign: 'right', cellWidth: 35 }
+      }
+    });
+
+    const finalY = (doc as any).lastAutoTable.finalY + 10;
+
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PAYMENT DETAIL:', 14, finalY);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Bank: BCA', 14, finalY + 5);
+    doc.text('No. Rekening: 7772400244', 14, finalY + 10);
+    doc.text('Atas Nama: CV. MULTI AGRI SENTOSA', 14, finalY + 15);
+
+    doc.text(`Subtotal: Rp ${order.subtotal.toLocaleString('id-ID')}`, 196, finalY, { align: 'right' });
+    doc.text(`Ongkos Kirim: Rp ${order.shippingCost.toLocaleString('id-ID')}`, 196, finalY + 5, { align: 'right' });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.text(`TOTAL: Rp ${order.totalAmount.toLocaleString('id-ID')}`, 196, finalY + 12, { align: 'right' });
+
+    doc.save(`Invoice-${invNum}-${order.companyName.replace(/\s+/g, '_')}.pdf`);
   };
 
   return (
@@ -311,11 +383,11 @@ function InvoiceModal({ order, onClose }: { order: Order; onClose: () => void })
           </div>
           <div className="flex space-x-2">
             <button
-              onClick={handlePrint}
+              onClick={handleDownloadPDF}
               className="bg-[#C8A97E] hover:bg-[#b5956a] text-black px-4 py-2 text-xs font-mono font-bold flex items-center space-x-2 transition-all shadow cursor-pointer"
             >
               <Printer className="h-4 w-4" />
-              <span>Cetak / Simpan PDF</span>
+              <span>Download File PDF</span>
             </button>
             <button
               onClick={onClose}
