@@ -836,7 +836,7 @@ export default function EpicureanApp() {
 
   const sendOrderToWhatsAppAdmin = (order: Order) => {
     const adminPhone = '6289654225095';
-    const itemsText = order.items.map(i => `• ${i.name} x ${i.quantity} Pack - Rp ${i.totalPrice.toLocaleString('id-ID')}`).join('\n');
+    const itemsText = order.items.map(i => `(c) ${i.name} x ${i.quantity} Pack - Rp ${i.totalPrice.toLocaleString('id-ID')}`).join('\n');
     const message = `Halo Admin Epicurean Coffee Co., saya ingin konfirmasi pesanan baru:\n\n?? *ID Order:* ${order.id}\n?? *Pemesan:* ${order.customerName} (${order.companyName})\n?? *WhatsApp:* ${order.customerPhone}\n?? *Rencana Kirim:* ${order.shippingDate || '-'}\n\n?? *Rincian Pesanan:*\n${itemsText}\n\n?? *Metode Bayar:* ${order.paymentMethod.toUpperCase().replace(/_/g, ' ')}\n?? *Total Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n\nMohon diproses ya admin, terima kasih!`;
     window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -975,7 +975,7 @@ export default function EpicureanApp() {
         </main>
 
         <footer className="border-t border-[#2E2B27] pt-6 flex justify-between text-xs text-[#8C8479] font-mono">
-          <span>Epicurean Roastery © 2026</span>
+          <span>Epicurean Roastery (c) 2026</span>
           <span>Bandung, West Java</span>
         </footer>
       </div>
