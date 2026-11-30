@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import ManualOrderModal from './components/ManualOrderModal';
 import { 
-  Coffee, ShoppingCart, Lock,
-  Trash2, User, X,
-  MessageSquare, Edit3, LogOut, ArrowRight, ShieldCheck, Tag, Plus, Minus, BarChart2, Package, Calendar, Clock, Truck, CreditCard, Download, Search, MapPin, Printer, FileText, CheckCircle2, AlertCircle, History, Filter, Send
+  Coffee, ShoppingCart, Trash2, User, X,
+  MessageSquare, Edit3, LogOut, Plus, Minus, Calendar, Clock, Truck, Download, Search, Printer, FileText, CheckCircle2, AlertCircle, History, Filter, Send
 } from 'lucide-react';
 
-const supabaseUrl = 'https://myqdhkwicdqgtrtqlead.supabase.co';
-const supabaseAnonKey = 'sb_publishable_5lONdfpICE-bb0wuuRjnMg_M_R4ddih';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://myqdhkwicdqgtrtqlead.supabase.co';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_5lONdfpICE-bb0wuuRjnMg_M_R4ddih';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 interface Product {
@@ -129,13 +129,11 @@ const calculateOrderSchedule = () => {
   if (dayOfWeek === 1 || dayOfWeek === 2) {
     const daysUntilRab = 3 - dayOfWeek;
     roastingDate.setDate(today.getDate() + daysUntilRab);
-    
     const daysUntilNextSen = 8 - dayOfWeek;
     shippingDate.setDate(today.getDate() + daysUntilNextSen);
   } else {
     const daysUntilNextRab = (3 - dayOfWeek + 7) % 7 || 7;
     roastingDate.setDate(today.getDate() + daysUntilNextRab);
-
     const daysUntilNextSen = (1 - dayOfWeek + 14) % 7 + 7;
     shippingDate.setDate(today.getDate() + daysUntilNextSen);
   }
@@ -185,13 +183,10 @@ function CustomDeliveryDatePicker({ value, onChange }: { value: string; onChange
   };
 
   const minAllowedDate = getEarliestAllowedShippingDate();
-
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
-
   const firstDayOfMonth = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-
   const daysOfWeek = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
   const handleSelectDate = (day: number) => {
@@ -247,91 +242,27 @@ function CustomDeliveryDatePicker({ value, onChange }: { value: string; onChange
             <span className="font-bold text-[#C8A97E]">{todayFormatted}</span>
           </div>
 
-          <div className="border border-[#2E2B27] bg-[#181614] rounded-xl p-4 space-y-3 font-sans">
-            <div className="flex items-center space-x-2 text-sm font-serif text-[#EFECE6] pb-2 border-b border-[#2E2B27]">
-              <Calendar className="h-4 w-4 text-[#C8A97E]" />
-              <span className="font-bold">Jadwal Rutin Produksi & Pengiriman Roastery</span>
-            </div>
-
-            <div className="border border-rose-900/40 bg-rose-950/20 p-3 rounded-lg space-y-1">
-              <div className="flex items-center space-x-2 text-xs font-mono text-rose-400">
-                <Clock className="h-3.5 w-3.5" />
-                <span className="font-bold">Last Order (Cut-Off): SELASA</span>
-              </div>
-              <p className="text-[11px] text-[#A39B8E] italic font-serif">
-                Batas pemesanan minggu ini ditutup setiap hari Selasa.
-              </p>
-            </div>
-
-            <div className="border border-emerald-900/40 bg-emerald-950/20 p-3 rounded-lg space-y-1">
-              <div className="flex items-center space-x-2 text-xs font-mono text-emerald-400">
-                <Coffee className="h-3.5 w-3.5" />
-                <span className="font-bold">Jadwal Roasting: RABU - KAMIS</span>
-              </div>
-              <p className="text-[11px] text-[#A39B8E] italic font-serif">
-                Proses Sangrai Biji Kopi Fresh Roasting setiap hari Rabu & Kamis.
-              </p>
-            </div>
-
-            <div className="border border-sky-900/40 bg-sky-950/20 p-3 rounded-lg space-y-1">
-              <div className="flex items-center space-x-2 text-xs font-mono text-sky-400">
-                <Truck className="h-3.5 w-3.5" />
-                <span className="font-bold">Pengiriman: SENIN - SELASA</span>
-              </div>
-              <p className="text-[11px] text-[#A39B8E] italic font-serif">
-                Pengiriman pesanan dilakukan pada hari Senin & Selasa minggu depannya.
-              </p>
-            </div>
-
-            <div className="border border-amber-900/40 bg-amber-950/20 p-3 rounded-lg space-y-1">
-              <div className="flex items-start space-x-2 text-[11px] text-[#EFECE6] font-serif leading-relaxed">
-                <AlertCircle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-amber-400">Catatan:</strong> Pesanan yang masuk antara hari <strong className="text-amber-400">Rabu - Minggu</strong> akan diproses & di-roasting pada siklus batch minggu berikutnya.
-                </span>
-              </div>
-            </div>
-          </div>
-
           <div className="font-mono pt-2 border-t border-[#2E2B27]">
             <div className="flex justify-between items-center text-xs font-bold text-[#EFECE6] border-b border-[#2E2B27] pb-2 mb-2">
-              <button type="button" onClick={prevMonth} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E]">
-                &lt;
-              </button>
-              <span>
-                {currentMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
-              </span>
-              <button type="button" onClick={nextMonth} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E]">
-                &gt;
-              </button>
+              <button type="button" onClick={prevMonth} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E]">&lt;</button>
+              <span>{currentMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</span>
+              <button type="button" onClick={nextMonth} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E]">&gt;</button>
             </div>
 
             <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-[#8C8479] mb-1">
               {daysOfWeek.map((d, idx) => (
-                <span key={d} className={idx === 1 || idx === 2 ? 'text-[#C8A97E] font-bold' : ''}>
-                  {d}
-                </span>
+                <span key={d} className={idx === 1 || idx === 2 ? 'text-[#C8A97E] font-bold' : ''}>{d}</span>
               ))}
             </div>
 
             <div className="grid grid-cols-7 gap-1 text-center text-xs">
-              {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-                <div key={`empty-${i}`} />
-              ))}
-
+              {Array.from({ length: firstDayOfMonth }).map((_, i) => <div key={`empty-${i}`} />)}
               {Array.from({ length: daysInMonth }).map((_, i) => {
                 const dayNum = i + 1;
                 const dateObj = new Date(year, month, dayNum);
                 const dayOfWeek = dateObj.getDay();
-                
-                const isSeninSelasa = dayOfWeek === 1 || dayOfWeek === 2;
-                const isValidBatchDate = dateObj >= minAllowedDate;
-                const isAllowed = isSeninSelasa && isValidBatchDate;
-
-                const yyyy = dateObj.getFullYear();
-                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-                const dd = String(dateObj.getDate()).padStart(2, '0');
-                const dateString = `${yyyy}-${mm}-${dd}`;
+                const isAllowed = (dayOfWeek === 1 || dayOfWeek === 2) && dateObj >= minAllowedDate;
+                const dateString = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
                 const isSelected = value === dateString;
 
                 return (
@@ -353,10 +284,6 @@ function CustomDeliveryDatePicker({ value, onChange }: { value: string; onChange
                 );
               })}
             </div>
-
-            <p className="text-[10px] text-[#8C8479] italic border-t border-[#2E2B27] pt-2 text-center mt-3">
-              * Tanggal yang aktif di atas sudah disesuaikan secara otomatis berdasarkan jadwal roasting batch roastery.
-            </p>
           </div>
         </div>
       )}
@@ -518,6 +445,7 @@ export default function EpicureanApp() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<Order | null>(null);
+  const [isManualOrderOpen, setIsManualOrderOpen] = useState(false);
 
   const [createdOrderSuccess, setCreatedOrderSuccess] = useState<Order | null>(null);
 
@@ -542,8 +470,6 @@ export default function EpicureanApp() {
     isExclusive: false,
     allowedResellers: []
   });
-
-  const [paymentProofFile, setPaymentProofFile] = useState<string>('');
 
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [customerType, setCustomerType] = useState<'perorangan' | 'cafe'>('cafe');
@@ -689,7 +615,6 @@ export default function EpicureanApp() {
 
   const filteredProducts = products.filter(p => {
     if (activeCatalogTab !== 'all' && p.category !== activeCatalogTab) return false;
-    
     if (currentUser?.role === 'seller') return true;
 
     if (currentUser?.role === 'reseller') {
@@ -870,7 +795,6 @@ export default function EpicureanApp() {
       shippingMethod: destination === 'bandung' ? 'DIRECT BANDUNG' : 'JNE REG',
       shippingCost: shippingCost,
       paymentMethod: currentUser?.role === 'pembeli' ? 'transfer' : paymentMethod,
-      paymentProof: paymentProofFile || undefined,
       items: cart,
       subtotal: cartSubtotal,
       totalAmount: grandTotal,
@@ -892,7 +816,6 @@ export default function EpicureanApp() {
       shipping_method: newOrder.shippingMethod,
       shipping_cost: newOrder.shippingCost,
       payment_method: newOrder.paymentMethod,
-      payment_proof: newOrder.paymentProof,
       items: newOrder.items,
       subtotal: newOrder.subtotal,
       total_amount: newOrder.totalAmount,
@@ -913,24 +836,8 @@ export default function EpicureanApp() {
 
   const sendOrderToWhatsAppAdmin = (order: Order) => {
     const adminPhone = '6289654225095';
-    const itemsText = order.items.map(i => `• ${i.name} x ${i.quantity} Pack - Rp ${i.totalPrice.toLocaleString('id-ID')}`).join('\n');
-    
-    const message = 
-`Halo Admin Epicurean Coffee Co., saya ingin konfirmasi pesanan baru:
-
-🧾 *ID Order:* ${order.id}
-👤 *Pemesan:* ${order.customerName} (${order.companyName})
-📱 *WhatsApp:* ${order.customerPhone}
-📅 *Rencana Kirim:* ${order.shippingDate || '-'}
-
-📦 *Rincian Pesanan:*
-${itemsText}
-
-💳 *Metode Bayar:* ${order.paymentMethod.toUpperCase().replace(/_/g, ' ')}
-💰 *Total Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}
-
-Mohon diproses ya admin, terima kasih!`;
-
+    const itemsText = order.items.map(i => `� ${i.name} x ${i.quantity} Pack - Rp ${i.totalPrice.toLocaleString('id-ID')}`).join('\n');
+    const message = `Halo Admin Epicurean Coffee Co., saya ingin konfirmasi pesanan baru:\n\n?? *ID Order:* ${order.id}\n?? *Pemesan:* ${order.customerName} (${order.companyName})\n?? *WhatsApp:* ${order.customerPhone}\n?? *Rencana Kirim:* ${order.shippingDate || '-'}\n\n?? *Rincian Pesanan:*\n${itemsText}\n\n?? *Metode Bayar:* ${order.paymentMethod.toUpperCase().replace(/_/g, ' ')}\n?? *Total Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n\nMohon diproses ya admin, terima kasih!`;
     window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -951,7 +858,6 @@ Mohon diproses ya admin, terima kasih!`;
     };
 
     const { error } = await supabase.from('customer_feedbacks').insert(newFeedback);
-
     if (!error) {
       alert('Masukan/Komplain berhasil dikirim ke Admin Roastery!');
       setFeedbackForm({ category: 'Roasting Profile Tidak Sesuai', orderId: '', message: '' });
@@ -1017,9 +923,7 @@ Mohon diproses ya admin, terima kasih!`;
       o.id.toLowerCase().includes(searchOrderQuery.toLowerCase()) || 
       o.customerName.toLowerCase().includes(searchOrderQuery.toLowerCase()) || 
       o.companyName.toLowerCase().includes(searchOrderQuery.toLowerCase());
-
     const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
-
     return matchesSearch && matchesStatus;
   });
 
@@ -1050,28 +954,19 @@ Mohon diproses ya admin, terima kasih!`;
           </p>
 
           <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              onClick={() => handleRoleSelection('pembeli')}
-              className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer"
-            >
+            <button onClick={() => handleRoleSelection('pembeli')} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer">
               <span className="text-xs text-[#8C8479] block mb-2 font-mono">01</span>
               <span className="text-sm font-serif text-[#EFECE6] group-hover:text-[#C8A97E] block">Portal Pembeli</span>
               <span className="text-[11px] text-[#8C8479] mt-1 block">Pemesanan Retail & Umum</span>
             </button>
 
-            <button
-              onClick={() => handleRoleSelection('reseller')}
-              className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer"
-            >
+            <button onClick={() => handleRoleSelection('reseller')} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer">
               <span className="text-xs text-[#8C8479] block mb-2 font-mono">02</span>
               <span className="text-sm font-serif text-[#EFECE6] group-hover:text-[#C8A97E] block">Mitra Reseller</span>
               <span className="text-[11px] text-[#8C8479] mt-1 block">Akses Custom House Blend</span>
             </button>
 
-            <button
-              onClick={() => handleRoleSelection('seller')}
-              className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer"
-            >
+            <button onClick={() => handleRoleSelection('seller')} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer">
               <span className="text-xs text-[#8C8479] block mb-2 font-mono">03</span>
               <span className="text-sm font-serif text-[#EFECE6] group-hover:text-[#C8A97E] block">Roastery Admin</span>
               <span className="text-[11px] text-[#8C8479] mt-1 block">Manajemen & Order Tracking</span>
@@ -1080,7 +975,7 @@ Mohon diproses ya admin, terima kasih!`;
         </main>
 
         <footer className="border-t border-[#2E2B27] pt-6 flex justify-between text-xs text-[#8C8479] font-mono">
-          <span>Epicurean Roastery © 2026</span>
+          <span>Epicurean Roastery � 2026</span>
           <span>Bandung, West Java</span>
         </footer>
       </div>
@@ -1091,11 +986,8 @@ Mohon diproses ya admin, terima kasih!`;
     return (
       <div className="min-h-screen bg-[#181614] text-[#EFECE6] font-sans flex items-center justify-center p-6">
         <div className="max-w-md w-full border border-[#2E2B27] bg-[#1F1C19] p-8 space-y-6">
-          <button
-            onClick={() => setCurrentStep('welcome')}
-            className="text-xs text-[#8C8479] hover:text-[#C8A97E] font-mono flex items-center space-x-1 cursor-pointer"
-          >
-            ← Kembali
+          <button onClick={() => setCurrentStep('welcome')} className="text-xs text-[#8C8479] hover:text-[#C8A97E] font-mono flex items-center space-x-1 cursor-pointer">
+            ? Kembali
           </button>
 
           <div>
@@ -1132,10 +1024,7 @@ Mohon diproses ya admin, terima kasih!`;
 
             {authError && <p className="text-xs text-rose-400 font-mono">{authError}</p>}
 
-            <button
-              type="submit"
-              className="w-full bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] font-medium py-3 text-sm transition-all font-mono uppercase tracking-wider cursor-pointer"
-            >
+            <button type="submit" className="w-full bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] font-medium py-3 text-sm transition-all font-mono uppercase tracking-wider cursor-pointer">
               Masuk Sistem
             </button>
           </form>
@@ -1143,17 +1032,7 @@ Mohon diproses ya admin, terima kasih!`;
           {selectedRole === 'pembeli' && (
             <div className="pt-4 border-t border-[#2E2B27] space-y-3 text-center">
               <p className="text-xs text-[#8C8479] font-mono">Atau masuk cepat dengan Google:</p>
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full bg-[#181614] hover:bg-[#282420] border border-[#38332E] text-[#EFECE6] py-3 text-xs font-mono flex items-center justify-center space-x-2 transition-all cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                </svg>
+              <button type="button" onClick={handleGoogleLogin} className="w-full bg-[#181614] hover:bg-[#282420] border border-[#38332E] text-[#EFECE6] py-3 text-xs font-mono flex items-center justify-center space-x-2 transition-all cursor-pointer">
                 <span>Lanjutkan dengan Google</span>
               </button>
             </div>
@@ -1173,36 +1052,24 @@ Mohon diproses ya admin, terima kasih!`;
           </div>
 
           <div className="flex items-center space-x-3 sm:space-x-4">
-            <button
-              onClick={openWhatsAppGeneral}
-              className="bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] px-3.5 py-1.5 flex items-center space-x-1.5 font-mono text-xs font-bold transition-all shadow cursor-pointer"
-            >
+            <button onClick={openWhatsAppGeneral} className="bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] px-3.5 py-1.5 flex items-center space-x-1.5 font-mono text-xs font-bold transition-all shadow cursor-pointer">
               <MessageSquare className="h-3.5 w-3.5 text-[#181614]" />
               <span>Chat Admin</span>
             </button>
 
             {currentUser?.role !== 'seller' && (
               <>
-                <button
-                  onClick={() => setIsFeedbackModalOpen(true)}
-                  className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-1.5 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer"
-                >
+                <button onClick={() => setIsFeedbackModalOpen(true)} className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-1.5 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer">
                   <AlertCircle className="h-3.5 w-3.5 text-amber-400" />
                   <span className="hidden sm:inline">Komplain/Bantuan</span>
                 </button>
 
-                <button
-                  onClick={() => setIsProfileModalOpen(true)}
-                  className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-2 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer"
-                >
+                <button onClick={() => setIsProfileModalOpen(true)} className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-2 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer">
                   <User className="h-3.5 w-3.5 text-[#C8A97E]" />
                   <span className="hidden sm:inline">Profil</span>
                 </button>
 
-                <button
-                  onClick={() => setIsCartDrawerOpen(true)}
-                  className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-2 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer"
-                >
+                <button onClick={() => setIsCartDrawerOpen(true)} className="border border-[#38332E] bg-[#1F1C19] px-3 py-1.5 flex items-center space-x-2 hover:border-[#C8A97E] transition-all text-xs font-mono text-[#EFECE6] cursor-pointer">
                   <ShoppingCart className="h-3.5 w-3.5 text-[#C8A97E]" />
                   <span>Cart ({totalCartUnits})</span>
                 </button>
@@ -1254,7 +1121,6 @@ Mohon diproses ya admin, terima kasih!`;
             <div className="space-y-6">
               <div className="flex justify-between items-center border-b border-[#2E2B27] pb-4">
                 <h2 className="text-xl font-serif text-[#EFECE6]">Pilihan Biji Kopi</h2>
-
                 <div className="flex space-x-2 text-xs font-mono">
                   {['all', 'Green Beans', 'Roasted Beans', 'Blend Beans'].map((cat) => (
                     <button
@@ -1280,7 +1146,6 @@ Mohon diproses ya admin, terima kasih!`;
                           <span>{p.category}</span>
                           {p.isExclusive && <span className="text-purple-400">Exclusive Blend</span>}
                         </div>
-
                         <h3 className="text-lg font-serif text-[#EFECE6]">{p.name}</h3>
                         <p className="text-xs text-[#A39B8E] leading-relaxed font-light">{p.description}</p>
                       </div>
@@ -1291,10 +1156,7 @@ Mohon diproses ya admin, terima kasih!`;
                             <span className="text-[#EFECE6] font-medium block">Kemasan 1 Kg</span>
                             <span className="text-[#C8A97E]">Rp {p.pricePerKg.toLocaleString('id-ID')}</span>
                           </div>
-                          <button
-                            onClick={() => addProductToCart(p, '1kg', 1)}
-                            className="border border-[#38332E] hover:border-[#C8A97E] bg-[#181614] text-xs font-mono text-[#EFECE6] px-3 py-1.5 transition-all cursor-pointer"
-                          >
+                          <button onClick={() => addProductToCart(p, '1kg', 1)} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#181614] text-xs font-mono text-[#EFECE6] px-3 py-1.5 transition-all cursor-pointer">
                             + 1 Kg
                           </button>
                         </div>
@@ -1305,10 +1167,7 @@ Mohon diproses ya admin, terima kasih!`;
                               <span className="text-[#EFECE6] font-medium block">Kemasan 200g</span>
                               <span className="text-[#C8A97E]">Rp {price200g.toLocaleString('id-ID')}</span>
                             </div>
-                            <button
-                              onClick={() => addProductToCart(p, '200g', 1)}
-                              className="border border-[#38332E] hover:border-[#C8A97E] bg-[#181614] text-xs font-mono text-[#EFECE6] px-3 py-1.5 transition-all cursor-pointer"
-                            >
+                            <button onClick={() => addProductToCart(p, '200g', 1)} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#181614] text-xs font-mono text-[#EFECE6] px-3 py-1.5 transition-all cursor-pointer">
                               + 200g
                             </button>
                           </div>
@@ -1324,33 +1183,17 @@ Mohon diproses ya admin, terima kasih!`;
           <div className="space-y-8">
             <div className="flex justify-between items-center border-b border-[#2E2B27] pb-4">
               <h1 className="text-xl font-serif text-[#EFECE6]">Fulfillment & Order Control</h1>
-
               <div className="flex space-x-2 text-xs font-mono">
-                <button
-                  onClick={() => setSellerSubTab('orders')}
-                  className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'orders' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}
-                >
+                <button onClick={() => setSellerSubTab('orders')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'orders' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Orders ({orders.length})
                 </button>
-
-                <button
-                  onClick={() => setSellerSubTab('products')}
-                  className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'products' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}
-                >
+                <button onClick={() => setSellerSubTab('products')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'products' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Products ({products.length})
                 </button>
-
-                <button
-                  onClick={() => setSellerSubTab('feedbacks')}
-                  className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'feedbacks' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}
-                >
+                <button onClick={() => setSellerSubTab('feedbacks')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'feedbacks' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Feedbacks ({feedbacks.length})
                 </button>
-
-                <button
-                  onClick={() => setSellerSubTab('recap')}
-                  className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'recap' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}
-                >
+                <button onClick={() => setSellerSubTab('recap')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'recap' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Rekap Produksi
                 </button>
               </div>
@@ -1370,21 +1213,30 @@ Mohon diproses ya admin, terima kasih!`;
                     />
                   </div>
 
-                  <div className="flex items-center space-x-2 text-xs font-mono w-full sm:w-auto">
-                    <Filter className="h-3.5 w-3.5 text-[#C8A97E]" />
-                    <span className="text-[#8C8479]">Status:</span>
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6] focus:outline-none"
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-mono w-full sm:w-auto justify-end">
+                    <div className="flex items-center space-x-2">
+                      <Filter className="h-3.5 w-3.5 text-[#C8A97E]" />
+                      <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6] focus:outline-none"
+                      >
+                        <option value="ALL">Semua Status ({orders.length})</option>
+                        <option value="Pending Approval">Pending Approval</option>
+                        <option value="Roasting Process">Roasting Process</option>
+                        <option value="Ready for Shipping">Ready for Shipping</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Rejected">Rejected</option>
+                      </select>
+                    </div>
+
+                    <button
+                      onClick={() => setIsManualOrderOpen(true)}
+                      className="bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] px-3.5 py-2 text-xs font-mono font-bold flex items-center space-x-1.5 transition-all cursor-pointer shadow"
                     >
-                      <option value="ALL">Semua Status ({orders.length})</option>
-                      <option value="Pending Approval">Pending Approval</option>
-                      <option value="Roasting Process">Roasting Process</option>
-                      <option value="Ready for Shipping">Ready for Shipping</option>
-                      <option value="Delivered">Delivered</option>
-                      <option value="Rejected">Rejected</option>
-                    </select>
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Input Order Manual</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1403,7 +1255,9 @@ Mohon diproses ya admin, terima kasih!`;
                               </span>
                             </div>
                             <h3 className="text-base font-serif text-[#EFECE6] mt-1">{o.customerName} ({o.companyName})</h3>
-                            <p className="text-xs text-[#8C8479] font-mono mt-0.5">Tgl Order: {o.createdAt} | WA: {o.customerPhone}</p>
+                            <p className="text-xs text-[#8C8479] font-mono mt-0.5">
+                              Tgl Order: {o.createdAt} {o.dueDate ? `| Jatuh Tempo: ${o.dueDate}` : ''} | WA: {o.customerPhone}
+                            </p>
                           </div>
 
                           <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
@@ -1431,7 +1285,7 @@ Mohon diproses ya admin, terima kasih!`;
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono bg-[#181614] p-4 border border-[#2E2B27]">
                           <div>
-                            <span className="text-[#8C8479] block">Tgl Kirim Pilihan Cust:</span>
+                            <span className="text-[#8C8479] block">Tgl Pengiriman:</span>
                             <span className="text-[#EFECE6] font-medium">{o.shippingDate || '-'}</span>
                           </div>
                           <div>
@@ -1457,17 +1311,7 @@ Mohon diproses ya admin, terima kasih!`;
                   <button
                     onClick={() => {
                       setEditingProduct(null);
-                      setProductForm({
-                        name: '',
-                        category: 'Roasted Beans',
-                        pricePerKg: 200000,
-                        pricePer200g: 60000,
-                        greenBeanCostPerKg: 0,
-                        roastingCostPerKg: 0,
-                        packagingCostPerKg: 0,
-                        description: '',
-                        isExclusive: false
-                      });
+                      setProductForm({ name: '', category: 'Roasted Beans', pricePerKg: 200000, pricePer200g: 60000, greenBeanCostPerKg: 0, roastingCostPerKg: 0, packagingCostPerKg: 0, description: '', isExclusive: false });
                       setIsProductModalOpen(true);
                     }}
                     className="bg-[#C8A97E] text-[#181614] font-mono text-xs px-4 py-2 font-bold hover:bg-[#b5956a] transition-all flex items-center space-x-2 cursor-pointer"
@@ -1487,22 +1331,11 @@ Mohon diproses ya admin, terima kasih!`;
                           Harga Jual: Rp {p.pricePerKg.toLocaleString('id-ID')} / Kg | COGS GB: {formatCOGS(p.greenBeanCostPerKg)}
                         </p>
                       </div>
-
                       <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => {
-                            setEditingProduct(p);
-                            setProductForm(p);
-                            setIsProductModalOpen(true);
-                          }}
-                          className="border border-[#38332E] hover:border-[#C8A97E] text-xs font-mono px-3 py-1.5 text-[#EFECE6] cursor-pointer"
-                        >
+                        <button onClick={() => { setEditingProduct(p); setProductForm(p); setIsProductModalOpen(true); }} className="border border-[#38332E] hover:border-[#C8A97E] text-xs font-mono px-3 py-1.5 text-[#EFECE6] cursor-pointer">
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
-                        <button
-                          onClick={() => handleDeleteProduct(p.id)}
-                          className="border border-[#38332E] hover:border-rose-400 text-xs font-mono px-3 py-1.5 text-rose-400 cursor-pointer"
-                        >
+                        <button onClick={() => handleDeleteProduct(p.id)} className="border border-[#38332E] hover:border-rose-400 text-xs font-mono px-3 py-1.5 text-rose-400 cursor-pointer">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -1527,10 +1360,7 @@ Mohon diproses ya admin, terima kasih!`;
                             <h4 className="text-sm font-serif text-[#EFECE6]">{f.customerName} ({f.companyName})</h4>
                             {f.orderId && <p className="text-[10px] text-[#8C8479] font-mono">ID Order Terkait: {f.orderId}</p>}
                           </div>
-                          <button
-                            onClick={() => updateFeedbackStatus(f.id, f.status === 'Open' ? 'Resolved' : 'Open')}
-                            className={`px-3 py-1 text-xs font-mono cursor-pointer ${f.status === 'Resolved' ? 'bg-emerald-900/50 text-emerald-400' : 'bg-amber-900/50 text-amber-400'}`}
-                          >
+                          <button onClick={() => updateFeedbackStatus(f.id, f.status === 'Open' ? 'Resolved' : 'Open')} className={`px-3 py-1 text-xs font-mono cursor-pointer ${f.status === 'Resolved' ? 'bg-emerald-900/50 text-emerald-400' : 'bg-amber-900/50 text-amber-400'}`}>
                             {f.status}
                           </button>
                         </div>
@@ -1565,52 +1395,22 @@ Mohon diproses ya admin, terima kasih!`;
         )}
       </main>
 
-      {/* MODAL SUCCESS ORDER & LANGSUNG CHAT WA ADMIN */}
       {createdOrderSuccess && (
         <div className="fixed inset-0 bg-black/85 z-50 flex justify-center items-center p-4">
           <div className="bg-[#1F1C19] border border-[#C8A97E] w-full max-w-md p-6 space-y-6 font-mono text-xs text-center shadow-2xl">
             <div className="w-12 h-12 bg-[#C8A97E]/10 rounded-full flex items-center justify-center mx-auto border border-[#C8A97E]">
               <CheckCircle2 className="h-6 w-6 text-[#C8A97E]" />
             </div>
-
             <div className="space-y-2">
               <h3 className="text-lg font-serif text-[#EFECE6]">Pre-Order Berhasil Terkirim!</h3>
-              <p className="text-xs text-[#A39B8E]">
-                ID Order Anda: <strong className="text-[#C8A97E] font-bold">{createdOrderSuccess.id}</strong>
-              </p>
-              <p className="text-[11px] text-[#8C8479] leading-relaxed">
-                Silakan klik tombol di bawah untuk langsung terhubung dengan WhatsApp Admin Roastery dan mengirim rincian pesanan Anda.
-              </p>
+              <p className="text-xs text-[#A39B8E]">ID Order Anda: <strong className="text-[#C8A97E] font-bold">{createdOrderSuccess.id}</strong></p>
             </div>
-
-            <div className="bg-[#181614] border border-[#38332E] p-4 text-left space-y-2 text-[11px]">
-              <div className="flex justify-between border-b border-[#2E2B27] pb-2">
-                <span className="text-[#8C8479]">Rencana Pengiriman:</span>
-                <span className="text-[#EFECE6] font-bold">{createdOrderSuccess.shippingDate}</span>
-              </div>
-              <div className="flex justify-between border-b border-[#2E2B27] pb-2">
-                <span className="text-[#8C8479]">Metode Bayar:</span>
-                <span className="text-[#EFECE6] uppercase">{createdOrderSuccess.paymentMethod.replace(/_/g, ' ')}</span>
-              </div>
-              <div className="flex justify-between font-bold pt-1">
-                <span className="text-[#EFECE6]">Total Tagihan:</span>
-                <span className="text-[#C8A97E]">Rp {createdOrderSuccess.totalAmount.toLocaleString('id-ID')}</span>
-              </div>
-            </div>
-
             <div className="space-y-3">
-              <button
-                onClick={() => sendOrderToWhatsAppAdmin(createdOrderSuccess)}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 text-xs uppercase flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg"
-              >
+              <button onClick={() => sendOrderToWhatsAppAdmin(createdOrderSuccess)} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 text-xs uppercase flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg">
                 <MessageSquare className="h-4 w-4" />
                 <span>Hubungi Admin via WhatsApp</span>
               </button>
-
-              <button
-                onClick={() => setCreatedOrderSuccess(null)}
-                className="w-full bg-[#181614] hover:bg-[#282420] text-[#8C8479] py-2 text-xs transition-all border border-[#38332E] cursor-pointer"
-              >
+              <button onClick={() => setCreatedOrderSuccess(null)} className="w-full bg-[#181614] hover:bg-[#282420] text-[#8C8479] py-2 text-xs transition-all border border-[#38332E] cursor-pointer">
                 Tutup Window Ini
               </button>
             </div>
@@ -1618,7 +1418,6 @@ Mohon diproses ya admin, terima kasih!`;
         </div>
       )}
 
-      {/* MODAL PROFILE */}
       {isProfileModalOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex justify-center items-center p-4">
           <div className="bg-[#1F1C19] border border-[#2E2B27] w-full max-w-2xl p-6 space-y-6 font-mono text-xs max-h-[90vh] overflow-y-auto">
@@ -1627,23 +1426,13 @@ Mohon diproses ya admin, terima kasih!`;
                 <User className="h-5 w-5 text-[#C8A97E]" />
                 <h3 className="text-base font-serif text-[#EFECE6]">Profil Saya & Riwayat Pembelian</h3>
               </div>
-              <button onClick={() => setIsProfileModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer">
-                <X className="h-5 w-5" />
-              </button>
+              <button onClick={() => setIsProfileModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer"><X className="h-5 w-5" /></button>
             </div>
-
-            <div className="bg-[#181614] border border-[#38332E] p-4 space-y-2">
-              <p className="text-[#8C8479]">Username / Akun: <strong className="text-[#EFECE6]">{currentUser?.username}</strong></p>
-              <p className="text-[#8C8479]">Perusahaan / Cafe: <strong className="text-[#EFECE6]">{currentUser?.companyName || '-'}</strong></p>
-              <p className="text-[#8C8479]">Peran Akun: <strong className="text-[#C8A97E] uppercase">{currentUser?.role}</strong></p>
-            </div>
-
             <div className="space-y-4">
               <div className="flex items-center space-x-2 border-b border-[#2E2B27] pb-2">
                 <History className="h-4 w-4 text-[#C8A97E]" />
                 <h4 className="text-sm font-serif text-[#EFECE6]">Daftar Pesanan Saya ({userOrderHistory.length})</h4>
               </div>
-
               {userOrderHistory.length === 0 ? (
                 <p className="text-center text-[#8C8479] py-6">Anda belum memiliki riwayat pesanan.</p>
               ) : (
@@ -1655,32 +1444,11 @@ Mohon diproses ya admin, terima kasih!`;
                           <span className="text-[#C8A97E] font-bold">{item.id}</span>
                           <span className="text-[#8C8479] block text-[10px] mt-0.5">Tgl Order: {item.createdAt}</span>
                         </div>
-                        <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${getStatusBadgeClass(item.status)}`}>
-                          {item.status}
-                        </span>
+                        <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${getStatusBadgeClass(item.status)}`}>{item.status}</span>
                       </div>
-
-                      <div className="bg-[#181614] p-3 border border-[#2E2B27] space-y-1">
-                        {item.items.map((prod, idx) => (
-                          <div key={idx} className="flex justify-between text-[11px]">
-                            <span>{prod.name} x {prod.quantity} Pack</span>
-                            <span className="text-[#C8A97E]">Rp {prod.totalPrice.toLocaleString('id-ID')}</span>
-                          </div>
-                        ))}
-                      </div>
-
                       <div className="flex justify-between items-center text-xs pt-1">
                         <span className="text-[#8C8479]">Estimasi Kirim: <strong className="text-[#EFECE6]">{item.shippingDate || '-'}</strong></span>
-                        <div className="flex items-center space-x-2">
-                          <button
-                            onClick={() => sendOrderToWhatsAppAdmin(item)}
-                            className="text-[10px] bg-emerald-700/30 text-emerald-400 border border-emerald-600/40 px-2 py-1 font-bold flex items-center space-x-1 hover:bg-emerald-700/50 transition-all cursor-pointer"
-                          >
-                            <MessageSquare className="h-3 w-3" />
-                            <span>Chat WA</span>
-                          </button>
-                          <span className="font-bold text-[#EFECE6]">Total: Rp {item.totalAmount.toLocaleString('id-ID')}</span>
-                        </div>
+                        <span className="font-bold text-[#EFECE6]">Total: Rp {item.totalAmount.toLocaleString('id-ID')}</span>
                       </div>
                     </div>
                   ))}
@@ -1691,224 +1459,92 @@ Mohon diproses ya admin, terima kasih!`;
         </div>
       )}
 
-      {/* MODAL FEEDBACK / BANTUAN */}
       {isFeedbackModalOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex justify-center items-center p-4">
           <div className="bg-[#1F1C19] border border-[#2E2B27] w-full max-w-lg p-6 space-y-4 font-mono text-xs">
             <div className="flex justify-between items-center border-b border-[#2E2B27] pb-3">
-              <div className="flex items-center space-x-2">
-                <AlertCircle className="h-4 w-4 text-amber-400" />
-                <h3 className="text-sm font-serif text-[#EFECE6]">Kirim Komplain & Masukan Roastery</h3>
-              </div>
-              <button onClick={() => setIsFeedbackModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
+              <h3 className="text-sm font-serif text-[#EFECE6]">Kirim Komplain & Masukan Roastery</h3>
+              <button onClick={() => setIsFeedbackModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer"><X className="h-4 w-4" /></button>
             </div>
-
             <form onSubmit={handleSendFeedback} className="space-y-3">
-              <div>
-                <label className="text-[#8C8479] block mb-1">Kategori Masukan / Kendala</label>
-                <select
-                  value={feedbackForm.category}
-                  onChange={(e) => setFeedbackForm({ ...feedbackForm, category: e.target.value as any })}
-                  className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6] focus:outline-none cursor-pointer"
-                >
-                  <option value="Roasting Profile Tidak Sesuai">Roasting Profile Tidak Sesuai</option>
-                  <option value="Barang Kurang / Salah">Barang Kurang / Salah</option>
-                  <option value="Kemasan Rusak">Kemasan Rusak</option>
-                  <option value="Kendala Pengiriman">Kendala Pengiriman</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[#8C8479] block mb-1">ID Order Terkait (Opsional)</label>
-                <input
-                  type="text"
-                  placeholder="Contoh: ORD-705732"
-                  value={feedbackForm.orderId}
-                  onChange={(e) => setFeedbackForm({ ...feedbackForm, orderId: e.target.value })}
-                  className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                />
-              </div>
-
-              <div>
-                <label className="text-[#8C8479] block mb-1">Pesan / Detail Masukan *</label>
-                <textarea
-                  required
-                  rows={4}
-                  placeholder="Jelaskan detail keluhan atau masukan Anda..."
-                  value={feedbackForm.message}
-                  onChange={(e) => setFeedbackForm({ ...feedbackForm, message: e.target.value })}
-                  className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-[#C8A97E] text-[#181614] font-bold py-2.5 hover:bg-[#b5956a] transition-all uppercase flex items-center justify-center space-x-2 cursor-pointer"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>Kirim Masukan</span>
-              </button>
+              <select value={feedbackForm.category} onChange={(e) => setFeedbackForm({ ...feedbackForm, category: e.target.value as any })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]">
+                <option value="Roasting Profile Tidak Sesuai">Roasting Profile Tidak Sesuai</option>
+                <option value="Barang Kurang / Salah">Barang Kurang / Salah</option>
+                <option value="Kemasan Rusak">Kemasan Rusak</option>
+                <option value="Kendala Pengiriman">Kendala Pengiriman</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <input type="text" placeholder="ID Order Terkait (Opsional)" value={feedbackForm.orderId} onChange={(e) => setFeedbackForm({ ...feedbackForm, orderId: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
+              <textarea required rows={4} placeholder="Jelaskan detail keluhan atau masukan Anda..." value={feedbackForm.message} onChange={(e) => setFeedbackForm({ ...feedbackForm, message: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
+              <button type="submit" className="w-full bg-[#C8A97E] text-[#181614] font-bold py-2.5 uppercase cursor-pointer">Kirim Masukan</button>
             </form>
           </div>
         </div>
       )}
 
-      {/* MODAL KELOLA PRODUK */}
       {isProductModalOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex justify-center items-center p-4">
           <div className="bg-[#1F1C19] border border-[#2E2B27] w-full max-w-lg p-6 space-y-4 font-mono text-xs">
             <div className="flex justify-between items-center border-b border-[#2E2B27] pb-3">
               <h3 className="text-sm font-serif text-[#EFECE6]">{editingProduct ? 'Edit Produk' : 'Tambah Produk Baru'}</h3>
-              <button onClick={() => setIsProductModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setIsProductModalOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer"><X className="h-4 w-4" /></button>
             </div>
-
             <form onSubmit={handleSaveProduct} className="space-y-3">
-              <div>
-                <label className="text-[#8C8479] block mb-1">Nama Varian Kopi</label>
-                <input
-                  type="text"
-                  required
-                  value={productForm.name}
-                  onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                  className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                />
-              </div>
-
+              <input type="text" required placeholder="Nama Varian Kopi" value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
               <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="text-[#8C8479] block mb-1">Kategori</label>
-                  <select
-                    value={productForm.category}
-                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value as any })}
-                    className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6] cursor-pointer"
-                  >
-                    <option value="Green Beans">Green Beans</option>
-                    <option value="Roasted Beans">Roasted Beans</option>
-                    <option value="Blend Beans">Blend Beans</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[#8C8479] block mb-1">Harga 1 Kg (Rp)</label>
-                  <input
-                    type="number"
-                    required
-                    value={productForm.pricePerKg}
-                    onChange={(e) => setProductForm({ ...productForm, pricePerKg: Number(e.target.value) })}
-                    className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                  />
-                </div>
-                <div>
-                  <label className="text-[#8C8479] block mb-1">Harga 200g (Rp)</label>
-                  <input
-                    type="number"
-                    value={productForm.pricePer200g}
-                    onChange={(e) => setProductForm({ ...productForm, pricePer200g: Number(e.target.value) })}
-                    className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                  />
-                </div>
+                <select value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value as any })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]">
+                  <option value="Green Beans">Green Beans</option>
+                  <option value="Roasted Beans">Roasted Beans</option>
+                  <option value="Blend Beans">Blend Beans</option>
+                </select>
+                <input type="number" required placeholder="Harga 1 Kg" value={productForm.pricePerKg} onChange={(e) => setProductForm({ ...productForm, pricePerKg: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
+                <input type="number" placeholder="Harga 200g" value={productForm.pricePer200g} onChange={(e) => setProductForm({ ...productForm, pricePer200g: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
               </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#2E2B27]">
-                <div>
-                  <label className="text-[#8C8479] block mb-1">COGS Green Beans (Rp)</label>
-                  <input
-                    type="number"
-                    value={productForm.greenBeanCostPerKg || 0}
-                    onChange={(e) => setProductForm({ ...productForm, greenBeanCostPerKg: Number(e.target.value) })}
-                    className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                    placeholder="0 = N/A"
-                  />
-                </div>
-                <div>
-                  <label className="text-[#8C8479] block mb-1">Ongkos Roasting (Rp)</label>
-                  <input
-                    type="number"
-                    value={productForm.roastingCostPerKg || 0}
-                    onChange={(e) => setProductForm({ ...productForm, roastingCostPerKg: Number(e.target.value) })}
-                    className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                    placeholder="0 = N/A"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[#8C8479] block mb-1">Deskripsi Singkat</label>
-                <textarea
-                  rows={2}
-                  value={productForm.description}
-                  onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                  className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-[#C8A97E] text-[#181614] font-bold py-2.5 hover:bg-[#b5956a] transition-all uppercase cursor-pointer"
-              >
-                Simpan Produk
-              </button>
+              <textarea rows={2} placeholder="Deskripsi Singkat" value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
+              <button type="submit" className="w-full bg-[#C8A97E] text-[#181614] font-bold py-2.5 uppercase cursor-pointer">Simpan Produk</button>
             </form>
           </div>
         </div>
       )}
 
       {selectedInvoiceOrder && (
-        <InvoiceModal
-          order={selectedInvoiceOrder}
-          onClose={() => setSelectedInvoiceOrder(null)}
-        />
+        <InvoiceModal order={selectedInvoiceOrder} onClose={() => setSelectedInvoiceOrder(null)} />
       )}
 
-      {/* DRAWER CART CHECKOUT */}
+      <ManualOrderModal
+        isOpen={isManualOrderOpen}
+        onClose={() => setIsManualOrderOpen(false)}
+        products={products}
+        resellers={presetResellerAccounts}
+        supabase={supabase}
+        onSuccess={fetchOrders}
+      />
+
       {isCartDrawerOpen && (
         <div className="fixed inset-0 bg-black/70 z-50 flex justify-end">
           <div className="bg-[#1F1C19] border-l border-[#2E2B27] w-full max-w-md h-full overflow-y-auto p-6 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex justify-between items-center border-b border-[#2E2B27] pb-4">
                 <h2 className="text-lg font-serif text-[#EFECE6]">Order Checkout</h2>
-                <button onClick={() => setIsCartDrawerOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer">
-                  <X className="h-5 w-5" />
-                </button>
+                <button onClick={() => setIsCartDrawerOpen(false)} className="text-[#8C8479] hover:text-[#EFECE6] cursor-pointer"><X className="h-5 w-5" /></button>
               </div>
-
               {cart.length === 0 ? (
                 <p className="text-xs text-[#8C8479] font-mono py-8 text-center">Keranjang Anda masih kosong.</p>
               ) : (
                 <div className="space-y-3 divide-y divide-[#2E2B27]">
                   {cart.map((item) => (
                     <div key={item.id} className="pt-3 flex justify-between items-center text-xs font-mono">
-                      <div className="space-y-1">
+                      <div>
                         <p className="text-[#EFECE6] font-serif text-sm">{item.name}</p>
                         <p className="text-[#8C8479]">@ Rp {item.unitPrice.toLocaleString('id-ID')}</p>
                       </div>
-
                       <div className="flex items-center space-x-3">
                         <div className="flex items-center border border-[#38332E] bg-[#181614]">
-                          <button
-                            type="button"
-                            onClick={() => updateCartItemQuantity(item.id, -1)}
-                            className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E] hover:bg-[#2A2723] transition-all cursor-pointer"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </button>
+                          <button type="button" onClick={() => updateCartItemQuantity(item.id, -1)} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E] cursor-pointer"><Minus className="h-3 w-3" /></button>
                           <span className="px-2.5 text-[#EFECE6] font-bold">{item.quantity}</span>
-                          <button
-                            type="button"
-                            onClick={() => updateCartItemQuantity(item.id, 1)}
-                            className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E] hover:bg-[#2A2723] transition-all cursor-pointer"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
+                          <button type="button" onClick={() => updateCartItemQuantity(item.id, 1)} className="px-2 py-1 text-[#8C8479] hover:text-[#C8A97E] cursor-pointer"><Plus className="h-3 w-3" /></button>
                         </div>
-
-                        <p className="text-[#C8A97E] font-bold w-20 text-right">
-                          Rp {item.totalPrice.toLocaleString('id-ID')}
-                        </p>
+                        <p className="text-[#C8A97E] font-bold w-20 text-right">Rp {item.totalPrice.toLocaleString('id-ID')}</p>
                       </div>
                     </div>
                   ))}
@@ -1917,74 +1553,18 @@ Mohon diproses ya admin, terima kasih!`;
 
               {cart.length > 0 && (
                 <form onSubmit={handleCheckout} id="checkout-form" className="space-y-4 pt-4 border-t border-[#2E2B27]">
-                  <div className="space-y-2">
-                    <label className="block text-xs font-mono text-[#C8A97E] uppercase">
-                      Pilih Tanggal Pengiriman (Hanya Senin / Selasa)
-                    </label>
-                    <CustomDeliveryDatePicker
-                      value={selectedCustomShippingDate}
-                      onChange={(dateStr) => setSelectedCustomShippingDate(dateStr)}
-                    />
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t border-[#2E2B27]">
-                    <label className="block text-xs font-mono text-[#C8A97E] uppercase">
-                      Metode Pembayaran
-                    </label>
-                    
-                    {currentUser?.role === 'pembeli' ? (
-                      <div className="bg-[#181614] border border-[#38332E] p-3 text-xs font-mono space-y-1">
-                        <span className="text-[#EFECE6] font-bold block">Transfer Bank BCA</span>
-                        <p className="text-[#8C8479]">No. Rek: <strong className="text-[#C8A97E]">7772400244</strong></p>
-                        <p className="text-[#8C8479]">a/n CV. MULTI AGRI SENTOSA</p>
-                      </div>
-                    ) : (
-                      <select
-                        value={paymentMethod}
-                        onChange={(e) => setPaymentMethod(e.target.value as any)}
-                        className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6] focus:outline-none cursor-pointer"
-                      >
-                        <option value="transfer">Transfer Bank BCA (7772400244 a/n CV Multi Agri Sentosa)</option>
-                        <option value="kontra_bon_15">Kontra Bon (15 Hari)</option>
-                        <option value="kontra_bon_30">Kontra Bon (30 Hari)</option>
-                      </select>
-                    )}
-                  </div>
-
-                  <div className="space-y-3 pt-2 border-t border-[#2E2B27]">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nama Pemesan *"
-                      value={customerInfo.name}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                      className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]"
-                    />
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nama Cafe / Perusahaan *"
-                      value={customerInfo.company}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, company: e.target.value })}
-                      className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]"
-                    />
-                    <input
-                      type="text"
-                      required
-                      placeholder="No WhatsApp *"
-                      value={customerInfo.phone}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                      className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]"
-                    />
-                    <textarea
-                      required
-                      rows={2}
-                      placeholder="Alamat Pengiriman Lengkap *"
-                      value={customerInfo.address}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
-                      className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]"
-                    />
-                  </div>
+                  <CustomDeliveryDatePicker value={selectedCustomShippingDate} onChange={(dateStr) => setSelectedCustomShippingDate(dateStr)} />
+                  {currentUser?.role !== 'pembeli' && (
+                    <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as any)} className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]">
+                      <option value="transfer">Transfer Bank BCA (7772400244)</option>
+                      <option value="kontra_bon_15">Kontra Bon (15 Hari)</option>
+                      <option value="kontra_bon_30">Kontra Bon (30 Hari)</option>
+                    </select>
+                  )}
+                  <input type="text" required placeholder="Nama Pemesan *" value={customerInfo.name} onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]" />
+                  <input type="text" required placeholder="Nama Cafe / Perusahaan *" value={customerInfo.company} onChange={(e) => setCustomerInfo({ ...customerInfo, company: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]" />
+                  <input type="text" required placeholder="No WhatsApp *" value={customerInfo.phone} onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]" />
+                  <textarea required rows={2} placeholder="Alamat Pengiriman Lengkap *" value={customerInfo.address} onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })} className="w-full bg-[#181614] border border-[#38332E] px-3 py-2 text-xs font-mono text-[#EFECE6]" />
                 </form>
               )}
             </div>
@@ -1995,12 +1575,7 @@ Mohon diproses ya admin, terima kasih!`;
                   <span>Total Tagihan</span>
                   <span className="text-[#C8A97E]">Rp {grandTotal.toLocaleString('id-ID')}</span>
                 </div>
-
-                <button
-                  type="submit"
-                  form="checkout-form"
-                  className="w-full py-3 text-xs font-mono uppercase tracking-wider bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] font-medium transition-all cursor-pointer"
-                >
+                <button type="submit" form="checkout-form" className="w-full py-3 text-xs font-mono uppercase tracking-wider bg-[#C8A97E] hover:bg-[#b5956a] text-[#181614] font-medium transition-all cursor-pointer">
                   Submit Pre-Order
                 </button>
               </div>
