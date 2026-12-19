@@ -19,7 +19,8 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 interface Product {
   id: string;
   name: string;
-  category: 'Green Beans' | 'Roasted Beans' | 'Blend Beans';
+  category: 'Green Beans' | 'Roasted Beans' | 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee';
   pricePerKg: number;
   pricePer500g: number;
   pricePer200g: number;
@@ -121,9 +122,12 @@ const defaultProductsFromSpreadsheet: Product[] = [
   { id: 'RB-1', name: 'Wanoja Avisani Single Origin', category: 'Roasted Beans', pricePerKg: 225000, pricePer500g: 0, pricePer200g: 120000, greenBeanCostPerKg: 284000, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 9000, description: 'Wanoja Avisani Single Origin Roasted', isExclusive: false, exclusiveCode: '' },
   { id: 'RB-2', name: 'Wanoja Fullwash Single Origin', category: 'Roasted Beans', pricePerKg: 350000, pricePer500g: 0, pricePer200g: 120000, greenBeanCostPerKg: 193000, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 9000, description: 'Wanoja Fullwash Single Origin Roasted', isExclusive: false, exclusiveCode: '' },
   { id: 'RB-5', name: 'Kerinci Fullwash Single Origin', category: 'Roasted Beans', pricePerKg: 325000, pricePer500g: 0, pricePer200g: 120000, greenBeanCostPerKg: 160222, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 9000, description: 'Kerinci Fullwash Single Origin Roasted', isExclusive: false, exclusiveCode: '' },
-  { id: 'BL-1', name: 'Railway Blend (50 KDH : 50 KWH)', category: 'Blend Beans', pricePerKg: 320000, pricePer500g: 0, pricePer200g: 75000, greenBeanCostPerKg: 224653, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Railway Blend: 50% Roasted KDH + 50% Roasted KWH', isExclusive: true, exclusiveCode: '', allowedResellers: ['RailwayCafe', 'Railway'] },
-  { id: 'BL-2', name: 'Astria Blend (60 KDH : 40 Robusta)', category: 'Blend Beans', pricePerKg: 250000, pricePer500g: 0, pricePer200g: 60000, greenBeanCostPerKg: 190278, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Astria Blend: 60% Roasted KDH + 40% Roasted Robusta', isExclusive: true, exclusiveCode: '', allowedResellers: ['AstriaSolo', 'Astria'] },
-  { id: 'BL-3', name: 'Brunswick Blend (50 KDH : 50 BNE)', category: 'Blend Beans', pricePerKg: 285000, pricePer500g: 0, pricePer200g: 68000, greenBeanCostPerKg: 243264, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Brunswick Blend: 50% Roasted KDH + 50% Roasted Flores', isExclusive: true, exclusiveCode: '', allowedResellers: ['BrunswickCafe', 'Brunswick'] },
+  { id: 'BL-1', name: 'Railway Blend (50 KDH : 50 KWH)', category: 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee', pricePerKg: 320000, pricePer500g: 0, pricePer200g: 75000, greenBeanCostPerKg: 224653, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Railway Blend: 50% Roasted KDH + 50% Roasted KWH', isExclusive: true, exclusiveCode: '', allowedResellers: ['RailwayCafe', 'Railway'] },
+  { id: 'BL-2', name: 'Astria Blend (60 KDH : 40 Robusta)', category: 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee', pricePerKg: 250000, pricePer500g: 0, pricePer200g: 60000, greenBeanCostPerKg: 190278, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Astria Blend: 60% Roasted KDH + 40% Roasted Robusta', isExclusive: true, exclusiveCode: '', allowedResellers: ['AstriaSolo', 'Astria'] },
+  { id: 'BL-3', name: 'Brunswick Blend (50 KDH : 50 BNE)', category: 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee', pricePerKg: 285000, pricePer500g: 0, pricePer200g: 68000, greenBeanCostPerKg: 243264, roastingCostPerKg: 20000, packagingCostPerKg: 7500, packagingCostPer500g: 0, packagingCostPer200g: 3000, description: 'Brunswick Blend: 50% Roasted KDH + 50% Roasted Flores', isExclusive: true, exclusiveCode: '', allowedResellers: ['BrunswickCafe', 'Brunswick'] },
 ];
 
 const calculateOrderSchedule = () => {
@@ -508,7 +512,8 @@ export default function EpicureanApp() {
   const [authForm, setAuthForm] = useState({ username: '', password: '', companyName: '' });
   const [authError, setAuthError] = useState('');
 
-  const [activeCatalogTab, setActiveCatalogTab] = useState<'all' | 'Green Beans' | 'Roasted Beans' | 'Blend Beans'>('all');
+  const [activeCatalogTab, setActiveCatalogTab] = useState<'all' | 'Green Beans' | 'Roasted Beans' | 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee'>('all');
 
   const [products, setProducts] = useState<Product[]>(defaultProductsFromSpreadsheet);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -1224,7 +1229,8 @@ export default function EpicureanApp() {
               <div className="flex justify-between items-center border-b border-[#2E2B27] pb-4">
                 <h2 className="text-xl font-serif text-[#EFECE6]">Pilihan Biji Kopi</h2>
                 <div className="flex space-x-2 text-xs font-mono">
-                  {['all', 'Green Beans', 'Roasted Beans', 'Blend Beans'].map((cat) => (
+                  {['all', 'Green Beans', 'Roasted Beans', 'Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setActiveCatalogTab(cat as any)}
@@ -1610,7 +1616,9 @@ export default function EpicureanApp() {
                 <select value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value as any })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]">
                   <option value="Green Beans">Green Beans</option>
                   <option value="Roasted Beans">Roasted Beans</option>
-                  <option value="Blend Beans">Blend Beans</option>
+                  <option value="Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee">Blend Umum</button>
+                <button onClick={() => setSelectedCategory('Specialty Coffee')} className={'px-4 py-2 transition-all cursor-pointer ' + (selectedCategory === 'Specialty Coffee' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Specialty Coffee</option>
                 </select>
                 <input type="number" required placeholder="Harga 1 Kg" value={productForm.pricePerKg} onChange={(e) => setProductForm({ ...productForm, pricePerKg: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
                 <input type="number" placeholder="Harga 200g" value={productForm.pricePer200g} onChange={(e) => setProductForm({ ...productForm, pricePer200g: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
