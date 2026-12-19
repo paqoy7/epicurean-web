@@ -53,7 +53,7 @@ export default function ManualOrderModal({
   const [paymentTerm, setPaymentTerm] = useState<'transfer' | 'kontra_bon_15' | 'kontra_bon_30' | 'custom_net'>('kontra_bon_15');
   const [customNetDays, setCustomNetDays] = useState<number>(15);
   const [dueDate, setDueDate] = useState('');
-  const [status, setStatus] = useState<'Pending Approval' | 'Roasting Process' | 'Ready for Shipping' | 'Delivered'>('Roasting Process');
+  const [status, setStatus] = useState<'Pending Approval' | 'Process' | 'Delivered' | 'Reject'>('Process');
 
   const [items, setItems] = useState<ManualItem[]>([
     { id: '1', productId: 'CUSTOM', name: '', quantityGram: 1000, unitPrice: 0, quantity: 1, totalPrice: 0 }
@@ -364,8 +364,7 @@ export default function ManualOrderModal({
                 className="w-full bg-[#1F1C19] border border-[#38332E] p-2 text-[#EFECE6]"
               >
                 <option value="Pending Approval">Pending Approval</option>
-                <option value="Roasting Process">Roasting Process</option>
-                <option value="Ready for Shipping">Ready for Shipping</option>
+                <option value="Process">Process</option>
                 <option value="Delivered">Delivered</option>
               </select>
             </div>

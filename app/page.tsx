@@ -1340,10 +1340,9 @@ export default function EpicureanApp() {
                       >
                         <option value="ALL">Semua Status ({orders.length})</option>
                         <option value="Pending Approval">Pending Approval</option>
-                        <option value="Roasting Process">Roasting Process</option>
-                        <option value="Ready for Shipping">Ready for Shipping</option>
+                        <option value="Process">Process</option>
                         <option value="Delivered">Delivered</option>
-                        <option value="Rejected">Rejected</option>
+                        <option value="Reject">Reject</option>
                       </select>
                     </div>
 
@@ -1392,10 +1391,9 @@ export default function EpicureanApp() {
                               className="bg-[#181614] border border-[#38332E] px-2.5 py-1.5 text-xs font-mono text-[#EFECE6] focus:outline-none cursor-pointer"
                             >
                               <option value="Pending Approval">Pending Approval</option>
-                              <option value="Roasting Process">Roasting Process</option>
-                              <option value="Ready for Shipping">Ready for Shipping</option>
+                              <option value="Process">Process</option>
                               <option value="Delivered">Delivered</option>
-                              <option value="Rejected">Rejected</option>
+                              <option value="Reject">Reject</option>
                             </select>
                           </div>
                         </div>
