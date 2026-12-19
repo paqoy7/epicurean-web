@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import ManualOrderModal from './components/ManualOrderModal';
+import AdminModules from './components/AdminModules';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { 
@@ -55,6 +56,9 @@ interface Order {
   shippingCost: number;
   paymentMethod: 'transfer' | 'kontra_bon_15' | 'kontra_bon_30';
   paymentProof?: string;
+  paymentStatus?: string;
+  paidAmount?: number;
+  paidAt?: string;
   items: OrderItem[];
   subtotal: number;
   totalAmount: number;
@@ -498,7 +502,7 @@ export default function EpicureanApp() {
   const [selectedRole, setSelectedRole] = useState<'pembeli' | 'reseller' | 'seller'>('pembeli');
   
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
-  const [sellerSubTab, setSellerSubTab] = useState<'orders' | 'products' | 'feedbacks' | 'recap'>('orders');
+  const [sellerSubTab, setSellerSubTab] = useState<'orders' | 'sales' | 'purchases' | 'report' | 'products' | 'feedbacks' | 'recap'>('orders');
 
   const [authForm, setAuthForm] = useState({ username: '', password: '', companyName: '' });
   const [authError, setAuthError] = useState('');
@@ -508,6 +512,7 @@ export default function EpicureanApp() {
   const [products, setProducts] = useState<Product[]>(defaultProductsFromSpreadsheet);
   const [orders, setOrders] = useState<Order[]>([]);
   const [feedbacks, setFeedbacks] = useState<CustomerFeedback[]>([]);
+  const [purchases, setPurchases] = useState<any[]>([]);
 
   const [searchOrderQuery, setSearchOrderQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -647,6 +652,9 @@ export default function EpicureanApp() {
         shippingCost: Number(item.shipping_cost || 0),
         paymentMethod: item.payment_method,
         paymentProof: item.payment_proof,
+        paymentStatus: item.payment_status || 'Unpaid',
+        paidAmount: Number(item.paid_amount || 0),
+        paidAt: item.paid_at,
         items: item.items || [],
         subtotal: Number(item.subtotal || 0),
         totalAmount: Number(item.total_amount || 0),
@@ -658,6 +666,24 @@ export default function EpicureanApp() {
         createdAt: item.created_at
       }));
       setOrders(formatted);
+    }
+  };
+
+  const fetchPurchases = async () => {
+    const { data } = await supabase.from('purchases').select('*').order('created_at', { ascending: false });
+    if (data) {
+      setPurchases(data.map(item => ({
+        id: item.id,
+        supplierName: item.supplier_name,
+        category: item.category,
+        items: item.items || [],
+        totalAmount: Number(item.total_amount || 0),
+        paymentStatus: item.payment_status || 'Unpaid',
+        paidAt: item.paid_at,
+        purchaseDate: item.purchase_date,
+        dueDate: item.due_date,
+        notes: item.notes
+      })));
     }
   };
 
@@ -683,6 +709,7 @@ export default function EpicureanApp() {
     fetchProducts();
     fetchOrders();
     fetchFeedbacks();
+    fetchPurchases();
   }, []);
 
   const filteredProducts = products.filter(p => {
@@ -935,6 +962,7 @@ export default function EpicureanApp() {
       setFeedbackForm({ category: 'Roasting Profile Tidak Sesuai', orderId: '', message: '' });
       setIsFeedbackModalOpen(false);
       fetchFeedbacks();
+    fetchPurchases();
     } else {
       alert('Gagal mengirim feedback: ' + error.message);
     }
@@ -954,6 +982,7 @@ export default function EpicureanApp() {
   const updateFeedbackStatus = async (feedbackId: string, status: 'Open' | 'Resolved') => {
     await supabase.from('customer_feedbacks').update({ status }).eq('id', feedbackId);
     fetchFeedbacks();
+    fetchPurchases();
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -1270,6 +1299,18 @@ export default function EpicureanApp() {
                 </button>
               </div>
             </div>
+
+            {(sellerSubTab === 'sales' || sellerSubTab === 'report' || sellerSubTab === 'purchases') && (
+              <AdminModules
+                activeTab={sellerSubTab}
+                orders={orders}
+                purchases={purchases}
+                supabase={supabase}
+                onRefresh={() => { fetchOrders(); fetchPurchases(); }}
+                onOpenManualOrder={() => setIsManualOrderOpen(true)}
+                onOpenInvoice={(ord) => setSelectedInvoiceOrder(ord)}
+              />
+            )}
 
             {sellerSubTab === 'orders' && (
               <div className="space-y-6">
