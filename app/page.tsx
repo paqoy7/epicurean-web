@@ -1610,7 +1610,8 @@ export default function EpicureanApp() {
                 <select value={productForm.category} onChange={(e) => setProductForm({ ...productForm, category: e.target.value as any })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]">
                   <option value="Green Beans">Green Beans</option>
                   <option value="Roasted Beans">Roasted Beans</option>
-                  <option value="Blend Beans">Blend Beans</option>
+                  <option value="Blend Umum">Blend Umum</option>
+                    <option value="Specialty Coffee">Specialty Coffee</option>
                 </select>
                 <input type="number" required placeholder="Harga 1 Kg" value={productForm.pricePerKg} onChange={(e) => setProductForm({ ...productForm, pricePerKg: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
                 <input type="number" placeholder="Harga 200g" value={productForm.pricePer200g} onChange={(e) => setProductForm({ ...productForm, pricePer200g: Number(e.target.value) })} className="w-full bg-[#181614] border border-[#38332E] p-2 text-[#EFECE6]" />
