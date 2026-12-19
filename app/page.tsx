@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import ManualOrderModal from './components/ManualOrderModal';
 import AdminModules from './components/AdminModules';
+import OrderTimeline from './components/OrderTimeline';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { 
