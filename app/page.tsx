@@ -789,7 +789,7 @@ export default function EpicureanApp() {
         setCustomerInfo(prev => ({ ...prev, company: foundReseller.companyName || '', name: foundReseller.username }));
         setCurrentStep('main');
       } else {
-        setAuthError('Kredensial reseller tidak terdaftar.');
+        setAuthError('Kredensial Special Guest tidak terdaftar.');
       }
     } else {
       if (!authForm.username.trim()) {
@@ -1052,7 +1052,7 @@ export default function EpicureanApp() {
             Precision Roasting for Coffee Professionals.
           </h1>
           <p className="text-sm text-[#A39B8E] max-w-xl font-light leading-relaxed">
-            Sistem pemesanan biji kopi terintegrasi untuk Mitra Cafe, Reseller Eksklusif, dan Pembeli Umum.
+            Sistem pemesanan biji kopi terintegrasi untuk Mitra Cafe, Special Guest, dan Pembeli Umum.
           </p>
 
           <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1064,8 +1064,8 @@ export default function EpicureanApp() {
 
             <button onClick={() => handleRoleSelection('reseller')} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer">
               <span className="text-xs text-[#8C8479] block mb-2 font-mono">02</span>
-              <span className="text-sm font-serif text-[#EFECE6] group-hover:text-[#C8A97E] block">Mitra Reseller</span>
-              <span className="text-[11px] text-[#8C8479] mt-1 block">Akses Custom House Blend</span>
+              <span className="text-sm font-serif text-[#EFECE6] group-hover:text-[#C8A97E] block">Special Guest</span>
+              <span className="text-[11px] text-[#8C8479] mt-1 block">Akses Specialty Coffee Khusus</span>
             </button>
 
             <button onClick={() => handleRoleSelection('seller')} className="border border-[#38332E] hover:border-[#C8A97E] bg-[#1F1C19] p-5 text-left transition-all group cursor-pointer">
@@ -1093,7 +1093,7 @@ export default function EpicureanApp() {
           </button>
 
           <div>
-            <span className="text-xs text-[#C8A97E] font-mono uppercase tracking-widest block mb-1">{selectedRole} Access</span>
+            <span className="text-xs text-[#C8A97E] font-mono uppercase tracking-widest block mb-1">{selectedRole === 'reseller' ? 'Special Guest' : selectedRole} Access</span>
             <h2 className="text-2xl font-serif text-[#EFECE6]">Masuk ke Akun</h2>
           </div>
 
