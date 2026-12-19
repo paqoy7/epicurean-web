@@ -1288,9 +1288,9 @@ export default function EpicureanApp() {
                 <button onClick={() => setSellerSubTab('orders')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'orders' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Orders ({orders.length})
                 </button>
-                <button onClick={() => setSellerSubTab('sales')} className={`px-3 py-2 transition-all cursor-pointer \`}>Sales</button>
-                <button onClick={() => setSellerSubTab('purchases')} className={`px-3 py-2 transition-all cursor-pointer \`}>Pembelian</button>
-                <button onClick={() => setSellerSubTab('report')} className={`px-3 py-2 transition-all cursor-pointer \`}>Report</button>
+                <button onClick={() => setSellerSubTab('sales')} className={'px-3 py-2 transition-all cursor-pointer ' + (sellerSubTab === 'sales' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Sales</button>
+                <button onClick={() => setSellerSubTab('purchases')} className={'px-3 py-2 transition-all cursor-pointer ' + (sellerSubTab === 'purchases' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Pembelian</button>
+                <button onClick={() => setSellerSubTab('report')} className={'px-3 py-2 transition-all cursor-pointer ' + (sellerSubTab === 'report' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]')}>Report</button>
                 <button onClick={() => setSellerSubTab('products')} className={`px-4 py-2 transition-all cursor-pointer ${sellerSubTab === 'products' ? 'bg-[#C8A97E] text-[#181614] font-bold' : 'text-[#8C8479] hover:text-[#EFECE6]'}`}>
                   Products ({products.length})
                 </button>
