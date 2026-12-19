@@ -19,7 +19,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 interface Product {
   id: string;
   name: string;
-  category: 'Green Beans' | 'Roasted Beans' | 'Blend Beans';
+  category: 'Green Beans' | 'Roasted Beans' | 'Blend Beans' | 'Blend Umum' | 'Specialty Coffee';
   pricePerKg: number;
   pricePer500g: number;
   pricePer200g: number;
